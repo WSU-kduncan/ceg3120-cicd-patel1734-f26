@@ -190,7 +190,7 @@ The workflow steps are similar to the steps in Part 2.
 1. The first difference is the addition of a second step named `Extract git tag metadata for Docker tags`. This uses the `docker/metadata-action@v6` action which extracts metadata from `git` commits.
     - `id`: This field gives this step a name, so the step's output can later be reused. The name is `meta` in this workflow.
     - `with.images`: The `images` field is the image that will be tagged, which I moved from the final build action to here.
-    - `with.tags`: The `tags` field is a list of tags that will be generated based on a specific syntax. `type=semver` extracts a valid semver git tag. `type=semver,pattern={{major}}` extracts the `major` component of a semver tag, which is `1` if the semver tag is `v1.0.0`. `type=semver,pattern={{major}}.{{minor}}` extracts the `major.minor` component of a semver tag, which is `1.0` if the semver tag is `v1.0.0`. The `latest` tag is automatically added.
+    - `with.tags`: The `tags` field is a list of tags that will be generated based on a specific syntax. `type=semver` extracts a valid `semver` git tag. `type=semver,pattern={{major}}` extracts the `major` component of a `semver` tag, which is `1` if the `semver` tag is `v1.0.0`. `type=semver,pattern={{major}}.{{minor}}` extracts the `major.minor` component of a `semver` tag, which is `1.0` if the `semver` tag is `v1.0.0`. The `latest` tag is automatically added.
 
 2. The second difference is that in the last step to build and push to Docker Hub, the `with.tags` field's value has been changed to `${{ steps.meta.outputs.tags }}`, which references the generated tags in step 2 based on the `meta` ID name.
 
@@ -200,7 +200,9 @@ If this workflow were to be used in a different repository, the `DOCKER_USERNAME
 
 ### Testing & Validation
 
+I tested that the workflow only built and pushed when a valid `semver` tag was pushed by pushing an untagged commit and observing that no GitHub workflow was invoked. I verified that the image in Docker Hub works by running `docker pull jlpatel/project6:latest` to pull the image, running `docker run -d -p 80:80 --name test jlpatel/project6:latest` to run the container, and opening `localhost:80` in my browser to observe that the site was live.
 
+[GitHub Repository Tagged Commit](https://github.com/WSU-kduncan/ceg3120-cicd-patel1734-f26/commit/212e28ca3a407d9939ce547ff6c5bc4c4c8bf2cb)
 
 ### Proof
 
@@ -208,10 +210,15 @@ If this workflow were to be used in a different repository, the `DOCKER_USERNAME
 
 * Version 1.0.0 successfully released to Docker Hub: ![version 1.0.0 released to Docker Hub](images/docker_hub_1.0_release.png)
 
+* Untagged commit (`212e28ca3a407d9939ce547ff6c5bc4c4c8bf2cb`) not triggering workflow from commits view: ![untagged release commits](images/untagged_release_not_triggering.png)
+
+* Untagged commit (`212e28ca3a407d9939ce547ff6c5bc4c4c8bf2cb`) not triggering workflow from actions view: ![untagged release actions](images/github_action_workflow_untagged_release_not_triggering.png)
+
 ### Citations
 
 * https://github.com/docker/metadata-action
+    - I referenced this for the syntax to create a versioned tag and have Docker build with this tag.
 
 * `push tag to github` using Google AI Mode.
 
-* 
+* `annotated vs lightweight tags git` using Google AI Mode.
