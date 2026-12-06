@@ -127,8 +127,12 @@ There are 5 workflow steps:
 
 * https://docs.docker.com/build/ci/github-actions/manage-tags-labels/
 
-* `docker buildx and login to docker hub` in Google AI Mode
+* `docker buildx and login to docker hub` using Google AI Mode.
 
 * https://github.com/pattonsgirl/CEG3120/blob/main/Projects/Project6/sample-workflows/docker-workflow-v2.yml
 
 * https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images
+
+* `can i use a symlink in git` using Google AI Mode.
+
+* https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#using-the-vars-context-to-access-configuration-variable-values
