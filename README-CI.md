@@ -214,6 +214,16 @@ I tested that the workflow only built and pushed when a valid `semver` tag was p
 
 * Untagged commit (`212e28ca3a407d9939ce547ff6c5bc4c4c8bf2cb`) not triggering workflow from actions view: ![untagged release actions](images/github_action_workflow_untagged_release_not_triggering.png)
 
+* Docker digests are the same for `1.1`, `1`, and `latest`, but `1.0` is the older image: ![digest comparison](images/docker_digests.png)
+
+* Container version 1.0 with original text on port 80: ![original text](images/browser_1.0.png)
+
+* Container version 1.1 with modified text on port 81: ![modified text](images/browser_1.1.png)
+
+* Container version 1.0 and 1.1 diff: ![diff](images/docker_diff_1.0_1.1.png)
+
+* Docker Hub push times: ![push times](images/docker_hub_releases.png)
+
 ### Citations
 
 * https://github.com/docker/metadata-action
