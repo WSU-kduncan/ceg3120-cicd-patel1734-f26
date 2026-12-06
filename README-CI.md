@@ -6,11 +6,11 @@ The goal of this project is to use continuous integration to automatically build
 
 ### Tools used in this project:
 
-* GitHub: GitHub is the hosting platform for the CICD repository.
-* GitHub Actions: GitHub Actions is GitHub's continuous integration/continuous deployment platform.
-* Docker: Docker is the container runtime for running containers.
-* Docker Hub: Docker Hub is the container registry service that hosts images.
-* Git: Git is the version control system used to version this project.
+* **GitHub**: GitHub is the hosting platform for the CICD repository.
+* **GitHub Actions**: GitHub Actions is GitHub's continuous integration/continuous deployment platform.
+* **Docker**: Docker is the container runtime for running containers.
+* **Docker Hub**: Docker Hub is the container registry service that hosts images.
+* **Git**: Git is the version control system used to version this project.
 
 ### Diagram
 
