@@ -1,5 +1,51 @@
 # CI
 
+## Continuous Integration Project Overview
+
+The goal of this project is to use continuous integration to automatically build and deploy software.
+
+### Tools used in this project:
+
+* GitHub: GitHub is the hosting platform for the CICD repository.
+* GitHub Actions: GitHub Actions is GitHub's continuous integration/continuous deployment platform.
+* Docker: Docker is the container runtime for running containers.
+* Docker Hub: Docker Hub is the container registry service that hosts images.
+* Git: Git is the version control system used to version this project.
+
+### Diagram
+
+```mermaid
+flowchart LR
+  A["Tagged Commit<br><small><code>v1.0.0</code></small>"]
+
+  subgraph Actions["GitHub Actions"]
+    direction LR
+    B["Tag Push<br><small>Matching <code>v*</code></small>"]
+    C["Check out repository to runner"]
+    D["Tag Metadata Extractor<br><small><code>v1.0.0 -> 1, 1.0, latest</code>"]
+    E["Login to Docker Hub<br><small>with <code>DOCKER_USERNAME</code> and <code>DOCKER_TOKEN</code></small>"]
+    F["Setup build environment and platform emulator<br><small>QEMU and <code>docker buildx</code></small>"]
+    G["Build and push to Docker Hub<br><small><code>platforms: linux/amd64, linux/arm64</code></small>"]
+    B --> C --> D --> E --> F --> G
+  end
+
+  H["Docker Hub<br><code>:1, :1.0, :latest"]
+
+  A --> B
+  G --> H
+```
+
+### Citations
+
+* [Flowcharts Syntax | Mermaid](https://mermaid.js.org/syntax/flowchart.html)
+  - Mermaid documentation was used for understanding the basics of Mermaid.
+
+* `show me an example of line breaks and code blocks in mermaid. do not render just give codeblock` using Claude Opus 5.5.
+  - Claude was used for understanding how to add line breaks, code blocks, and it showed how to make text smaller using HTML syntax in a flowchart.
+
+* [Mermaid Live Editor — Free](https://www.mermaideditor.io/)
+  - This online Mermaid editor was used for getting examples of flowcharts templates with Mermaid code, before transitioning to using the Visual Studio Code Mermaid extension.
+
 ## Part 1
 
 ### Website Content
@@ -39,10 +85,13 @@ In order to build the `Dockerfile`, the current directory must be the `web-conte
 ### Citations
 
 * `docker build image in current dir` using Google AI Mode.
+  - Used this as a reference on the command syntax for building a Docker image in the current working directory.
 
 * `docker push image` using Google AI Mode.
+  - Used this as a reference on the command syntax for pushing an image to Docker Hub.
 
 * `docker port mapping cli` using Google AI Mode.
+  - Used this as a reminder on the direction ports are bound, which is `host:container`.
 
 ## Part 2
 
@@ -143,25 +192,35 @@ In order to show a change of text, I left the current container `test` running. 
 
 ### Citations
 
-* https://docs.github.com/en/actions/get-started/quickstart
+* [Quickstart for GitHub Actions](https://docs.github.com/en/actions/get-started/quickstart)
+  - GitHub Actions official quickstart web page for learning the basics of the GitHub Actions YAML configuration.
 
-* https://docs.docker.com/build/ci/github-actions/manage-tags-labels/
+* [Manage tags and labels with GitHub Actions](https://docs.docker.com/build/ci/github-actions/manage-tags-labels/)
+  - Documentation on using extracting tags from a git commit's tag. This page wasn't as useful as the README for `docker/metadata-action@v6`, though.
 
 * `docker buildx and login to docker hub` using Google AI Mode.
+  - Syntax for using Docker Buildx and logging into Docker Hub. I used Gemini's GitHub Actions YAML formatting to make some adjustments compared to the sample workflows given by the instructor.
 
-* https://github.com/pattonsgirl/CEG3120/blob/main/Projects/Project6/sample-workflows/docker-workflow-v2.yml
+* [Sample Docker Workflow v2](https://github.com/pattonsgirl/CEG3120/blob/main/Projects/Project6/sample-workflows/docker-workflow-v2.yml)
+  - I mainly used this workflow as the basis for the workflow in this repository. I added QEMU and make some formatting adjustments based on convention that I found online while researching.
 
-* https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images
+* [Publishing Docker images](https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images)
+  - Documentation from GitHub on using GitHub Actions to publish to Docker Hub. I used this as a source to compare against the sample workflow above.
 
 * `can i use a symlink in git` using Google AI Mode.
+  - I used this to create a symbolic link so I can view the README when opening the repository on GitHub without having to navigate to `README-CI.md`
 
 * https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#using-the-vars-context-to-access-configuration-variable-values
+  - Used to troubleshoot issue where `env` needed to actually be `vars` for the repository environment variable.
 
 * `github docker push action warning about unexpected input dockerfile` using Google AI Mode.
+  - I used this page to fix an issue where I used `dockerfile` rather than `file` in the workflow. `dockerfile` was used in version 1 of `docker/build-push-action` but changed in versions 2+.
 
 * https://askubuntu.com/questions/229447/how-do-i-diff-the-output-of-two-commands
+  - I used this page to learn how to use `diff` with a command's output as inputs to `diff` to show additional proof that the new Docker image changed text successfully on the website.
 
 * https://stackoverflow.com/questions/7373752/how-do-i-get-curl-to-not-show-the-progress-bar
+  - I used this page to fix an issue where `diff` was also showing `curl`'s progress bar. I ended using the `-s` (silent) flag to suppress this behavior.
 
 ## Part 3
 
@@ -227,8 +286,10 @@ I tested that the workflow only built and pushed when a valid `semver` tag was p
 ### Citations
 
 * https://github.com/docker/metadata-action
-    - I referenced this for the syntax to create a versioned tag and have Docker build with this tag.
+  - I referenced this for the syntax to create a versioned tag and have Docker build with this tag.
 
 * `push tag to github` using Google AI Mode.
+  - I referenced this for understanding how to push a tag to GitHub, or any remote.
 
 * `annotated vs lightweight tags git` using Google AI Mode.
+  - This explanation showed the differences between annotated and lightweight tags in `git`.
