@@ -113,7 +113,17 @@ There are 5 workflow steps:
 
 ### Testing & Validation
 
+I tested that the workflow deployed upon push by pushing commits and watching the build status on the commits page in GitHub, as well as on the Actions page in GitHub. The GitHub Actions page shows that the status and the commit hash that caused the workflow to run.
 
+GitHub Actions page: ![actions page](images/actions_page.png)
+
+I also verified that the workflow was actually pushing the image to Docker Hub by watching the pushed time on the Docker Hub repository's webpage. Also, upon the first successful workflow running, I observed that it created the new tag that I specified in the workflow, `latest`, which was not previously there. Additionally, `linux/amd64` and `linux/arm64` CPU architectures were displayed for that tag.
+
+I then pulled the image from Docker Hub by running `docker pull jlpatel/project6:latest` and ran that container bound to port 80 by running `docker run -d -p 80:80 --name test jlpatel/project6:latest`. I navigated to `localhost:80` on my operating system and noticed it only displayed the message `It works!`, which signaled to me that something was wrong with the `Dockerfile`. I opened the `Dockerfile` and noticed there was a backtick in the path, so I tried `` localhost:80/` `` which correctly displayed the page. I removed the backtick from the `Dockerfile` and pushed the commit. I deleted the container, pulled the image again, and navigated to `localhost:80`, which correctly displayed the website.
+
+In order to show a change of text, I left the current container `test` running. In facts.html, I updated the tagline from `A little trivia from each stop.` to `Some fun little trivia from each stop.`. I pushed this change to GitHub and waited for the workflow to finish running. Once it finished running, I pulled the same image by running `docker pull jlpatel/project6:latest` again and created a new container bound to port 81. I navigated to `localhost:81/facts.html` in my browser and observed that the change was applied. I also used `curl` and `diff` to show a diff between the same file running on port 80 and 81.
+
+[Docker Hub Repository](https://hub.docker.com/r/jlpatel/project6)
 
 ### Proof
 
@@ -124,6 +134,12 @@ There are 5 workflow steps:
 * GitHub Action build succeeding on commit `37d5a60b4f5c97bc4c0ed40d417cab20f06fd437`: ![GH Action build](images/action_build_success.png)
 
 * GitHub Action not running on `test-branch` branch since the checks image and `0/1` are not being displayed on the most recent commit: ![no check on commit](images/commits_on_test-branch.png)
+
+* Website before text change running on port `80`: ![before text change](images/before_change_container.png)
+
+* Website after text change running on port `81`: ![after text change](images/after_change_container.png)
+
+* Diff between port 80 (original) and 81 (updated text): ![text change diff](images/website_diff.png)
 
 ### Citations
 
@@ -142,3 +158,7 @@ There are 5 workflow steps:
 * https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#using-the-vars-context-to-access-configuration-variable-values
 
 * `github docker push action warning about unexpected input dockerfile` using Google AI Mode.
+
+* https://askubuntu.com/questions/229447/how-do-i-diff-the-output-of-two-commands
+
+* https://stackoverflow.com/questions/7373752/how-do-i-get-curl-to-not-show-the-progress-bar
