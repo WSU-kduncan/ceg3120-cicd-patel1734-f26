@@ -123,6 +123,8 @@ There are 5 workflow steps:
 
 * GitHub Action build succeeding on commit `37d5a60b4f5c97bc4c0ed40d417cab20f06fd437`: ![GH Action build](images/action_build_success.png)
 
+* GitHub Action not running on `test-branch` branch since the checks image and `0/1` are not being displayed on the most recent commit: ![no check on commit](images/commits_on_test-branch.png)
+
 ### Citations
 
 * https://docs.github.com/en/actions/get-started/quickstart
