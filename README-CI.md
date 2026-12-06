@@ -117,9 +117,11 @@ There are 5 workflow steps:
 
 ### Proof
 
-* Repository secrets: ![repo secrets](images/secrets.png)
+* Repository secrets page shows `DOCKER_USERNAME` and `DOCKER_TOKEN`: ![repo secrets](images/secrets.png)
 
-* Repository environment variable: ![env variable](images/environment_variable.png)
+* Repository environment variable shows `DOCKER_HUB_REPO` existing: ![env variable](images/environment_variable.png)
+
+* GitHub Action build succeeding on commit `37d5a60b4f5c97bc4c0ed40d417cab20f06fd437`: ![GH Action build](images/action_build_success.png)
 
 ### Citations
 
@@ -136,3 +138,5 @@ There are 5 workflow steps:
 * `can i use a symlink in git` using Google AI Mode.
 
 * https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#using-the-vars-context-to-access-configuration-variable-values
+
+* `github docker push action warning about unexpected input dockerfile` using Google AI Mode.
