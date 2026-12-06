@@ -28,7 +28,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: ./web-content/
-          dockerfile: ./web-content/Dockerfile
+          file: ./web-content/Dockerfile
           push: true
           platforms: linux/amd64,linux/arm64 # Support both AMD64 and ARM64, so I can run it on my Apple silicon machine
           tags: ${{ secrets.DOCKER_USERNAME }}/${{ vars.DOCKER_HUB_REPO }}:latest
