@@ -162,3 +162,56 @@ In order to show a change of text, I left the current container `test` running. 
 * https://askubuntu.com/questions/229447/how-do-i-diff-the-output-of-two-commands
 
 * https://stackoverflow.com/questions/7373752/how-do-i-get-curl-to-not-show-the-progress-bar
+
+## Part 3
+
+### Tags
+
+To see all tags in a repository, run `git tag -l`.
+
+To generate a tag in a repository, decide whether to use a lightweight tag or an annotated tag. A lightweight tag is simply a pointer to a commit hash, and does not contain extra metadata. Conversely, an annotated tag includes metadata like name, email, date, description, and can also be cryptographically signed. Lightweight tags are typically used for temporary bookmarking a commit within a local repository, and annotated tags are typically used for software releases due to containing metadata.
+
+To generate a lightweight tag, run `git tag <tag name>`. To generate an annotated tag, run `git tag -a <tag name> -m <description>`. To create version 1.0.0, I ran `git tag -a v1.0.0 -m "Version 1.0.0"`.
+
+To push a tag to GitHub, run `git push origin <tag name>`. I ran `git push origin v1.0.0` to push the annotated tag I made earlier.
+
+### GitHub Actions
+
+The workflow triggers on push when a commit contains a tag starting with `v`. Example:
+```yaml
+on:
+  push:
+    tags:
+      - "v*"
+```
+
+The workflow steps are similar to the steps in Part 2.
+
+1. The first difference is the addition of a second step named `Extract git tag metadata for Docker tags`. This uses the `docker/metadata-action@v6` action which extracts metadata from `git` commits.
+    - `id`: This field gives this step a name, so the step's output can later be reused. The name is `meta` in this workflow.
+    - `with.images`: The `images` field is the image that will be tagged, which I moved from the final build action to here.
+    - `with.tags`: The `tags` field is a list of tags that will be generated based on a specific syntax. `type=semver` extracts a valid semver git tag. `type=semver,pattern={{major}}` extracts the `major` component of a semver tag, which is `1` if the semver tag is `v1.0.0`. `type=semver,pattern={{major}}.{{minor}}` extracts the `major.minor` component of a semver tag, which is `1.0` if the semver tag is `v1.0.0`. The `latest` tag is automatically added.
+
+2. The second difference is that in the last step to build and push to Docker Hub, the `with.tags` field's value has been changed to `${{ steps.meta.outputs.tags }}`, which references the generated tags in step 2 based on the `meta` ID name.
+
+If this workflow were to be used in a different repository, the `DOCKER_USERNAME` and `DOCKER_TOKEN` secret variables will need to be updated, as well as the `DOCKER_HUB_REPO` environment variable. The repository will also need to tag their commits with the semantic versioning scheme so that tagged commits are automatically built and pushed to Docker Hub.
+
+[GitHub Actions Workflow](https://github.com/WSU-kduncan/ceg3120-cicd-patel1734-f26/blob/main/.github/workflows/deploy-docker-image.yaml)
+
+### Testing & Validation
+
+
+
+### Proof
+
+* List git tags: ![git tag](images/git_tag.png)
+
+* Version 1.0.0 successfully released to Docker Hub: ![version 1.0.0 released to Docker Hub](images/docker_hub_1.0_release.png)
+
+### Citations
+
+* https://github.com/docker/metadata-action
+
+* `push tag to github` using Google AI Mode.
+
+* 
