@@ -1,0 +1,17 @@
+- id: cd-webhook
+  execute-command: /home/ubuntu/deployment.sh
+  command-working-directory: /home/ubuntu/
+  trigger-rule:
+    and:
+      - match:
+          type: payload-hmac-sha256
+          secret: "i8td$E0MQgGp1"
+          parameter:
+            source: "header"
+            name: "X-Hub-Signature-256"
+      - match:
+          type: value
+          value: success
+          parameter:
+            source: payload
+            name: workflow_run.conclusion

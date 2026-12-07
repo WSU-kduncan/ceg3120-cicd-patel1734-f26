@@ -1,0 +1,15 @@
+[Unit]
+Description=Webhook service to receive deployment events from GitHub
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu
+ExecStart=/usr/bin/webhook -hooks /home/ubuntu/cd-webhook.yaml -verbose
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

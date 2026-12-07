@@ -169,3 +169,9 @@ To verify that the script stops, removes, pulls, and runs a new container, run t
 
 * `what's the difference between -it and no flags at all because it still attaches my terminal to it in docker` using Google AI Mode.
   - I asked Google AI Mode for the differences between running `docker run` with the `-it` flag, and without, because I observed that both commands bound my terminal to the container. `-it` allows me to interactively runs commands on the container, whereas without flags, I can only see the output of the container.
+
+* `how to confirm docker can run containers` using Google AI Mode.
+  - I used this to find the method of confirming Docker working with `docker run hello-world`.
+
+## Part 2
+
