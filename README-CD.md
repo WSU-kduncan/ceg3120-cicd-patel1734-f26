@@ -1,5 +1,19 @@
 # CD
 
+## Continuous Deployment Project Overview
+
+The goal of this project is to build an understanding of continuous deployment principles. Rather than manually pulling and recreating containers, this process can be fully automated. This reduces potential human error and creates a consistent environment for troubleshooting if there is an issue.
+
+### Tools used:
+
+**AWS EC2**: An AWS EC2 instance serves as the production server that the website is running on. When a new image is deployed to Docker Hub, the server listens for a trigger from GitHub Webhooks to pull the new image and recreate the container.
+
+**GitHub**: GitHub is used as the `git` repository hosting platform and continuous integration platform, building images for Docker Hub when a tagged commit is pushed. It also signals to the EC2 instance that a new image has been deployed.
+
+**Docker Hub**: Docker Hub is the Docker image hosting platform.
+
+**`webhook`**: `webhook` is a program used for listening for webhook events and executing the deployment script on the EC2 instance.
+
 ## Part 1
 
 ### EC2 Instance Details
@@ -175,3 +189,106 @@ To verify that the script stops, removes, pulls, and runs a new container, run t
 
 ## Part 2
 
+### Installing Webhook
+
+To install the webhook on Ubuntu, run `sudo apt install webhook`. To verify successful installation, run `webhook --version`.
+
+### Webhook Definition File
+
+I chose to use YAML for the definition file to be consistent with the GitHub Actions workflow file. All of the documentation for `webhook` uses JSON, so it took a bit to get things to match.
+
+The ID is `cd-webhook`, which is how `webhook` identifies which webhook to run. The command that executes is the bash script I created, and the working directory is the same directory as the bash script.
+
+The trigger rule is an AND rule, so both rules need to match for the webhook to execute the command.
+
+The first rule verifies that GitHub sent the request to the webhook. GitHub has a SHA256 hash of the payload mixed with the secret key that `webhook` verifies is correct.
+
+The second rule requires the value of `workflow_run.conclusion` to be `success`. `success` means that the GitHub Actions workflow has successfully completed running, which means a new Docker image was successfully pushed to Docker Hub and is now available to be pulled.
+
+### Verify Definition
+
+In order to verify that the definition was loaded by `webhook`, run `webhook` with the `-verbose` flag, and watch for `found 1 hook(s) in file` and `loaded: <webhook name>`.
+
+To verify that `webhook` is receiving payloads that trigger it, create a definition file without specifying any `trigger-rule`s. Then, send a POST request. This will allow you to verify that `webhook` is responding to requests and executing the commands.
+
+To monitor logs from a running instance of `webhook`, watch the terminal output from the program.
+
+In Docker process views, you should look for the container's `CREATED` and `STATUS` timestamps to determine whether the script successfully recreated the container. Running `docker ps` before sending a request to `webhook`, then running `docker ps` afterward, allows you to compare the container ID as well.
+
+[Webhook Definition File](deployment/cd-webhook.yaml)
+
+### Service Configuration
+
+The `systemd` service requires `docker.service` to be running before the service is started. It also requires `docker.service`, so if Docker shuts down, the service will also shut down.
+
+The service runs under the `ubuntu` user, with `/home/ubuntu` as the working directory. The executable is `webhook` with its configuration file and verbosity turned on.
+
+If the service fails, it is automatically restarted after 5 seconds.
+
+[Service File](deployment/cd-webhook.service)
+
+### Proof
+
+* Webhook is loaded with the definition file: ![webhook loaded](images/cd/webhook_loaded.png)
+
+* Webhook is running in an active and enabled `systemd` service: ![service](images/cd/webhook_service.png)
+
+### Citations
+
+* https://docs.github.com/en/webhooks/webhook-events-and-payloads
+
+* https://unix.stackexchange.com/questions/404667/systemd-service-what-is-multi-user-target
+
+* `journalctl watch live` using Google AI Mode.
+
+* `curl post with json body` using Google AI Mode.
+
+* `systemd service restarts` using Google AI Mode.
+
+* `systemd service go after docker` using Google AI Mode.
+
+* `systemd service` using Google AI Mode.
+
+* https://github.com/adnanh/webhook/blob/master/docs/Hook-Rules.md#match-value
+
+## Part 3
+
+### Configuring GitHub Webhooks
+
+1. In order to enable GitHub to send payloads to your EC2 instance, find the web address of the webhook. It should be `http://<ec2 ip>:9000/hooks/<webhook id>`. My webhook URL is `http://34.200.136.195:9000/hooks/cd-webhook`, which is where GitHub sends payloads to.
+
+2. Navigate to the GitHub repository, go to Settings > Webhooks.
+
+3. Select `Add webhook`.
+
+4. Set the `Payload URL` to be the webhook URL from step 1.
+
+5. Set the `Content type` to `application/json`.
+
+6. Set the `Secret` to a generated secret used in the `webhook` configuration.
+
+7. Disable SSL verification as we have not set that up for this assignment.
+
+8. Under `Which events would you like to trigger this webhook?`, choose `Let me select individual events.`. This ensures that only events which trigger a Docker Hub image build and push are being listened for.
+
+9. Uncheck `Pushes`, which is enabled by default.
+
+10. Check `Workflow runs`. The `Workflow runs` event will trigger when a workflow is finished running. This is important for identifying when a workflow is finished, which in turn means that a new image was pushed to Docker Hub. `Workflow jobs` are the individual jobs within a workflow, which is not necessary to listen for. Listening for `push` does not mean that a new image will be pushed to Docker Hub, because the workflow relies on a new tag being pushed to GitHub.
+
+11. Click `Add webhook`.
+
+To verify a successful payload delivery, navigate to the `Recent Deliveries` tab and look for a green checkmark indicating that an event was successfully delivered to the `webhook` server.
+
+To verify that `webhook` only triggers when requests are coming from GitHub, attempt to send POST requests to `webhook` with different data. For example, I tested this by running `curl -X POST http://34.200.136.195:9000/hooks/cd-webhook -H "Content-Type: application/json" -d '{"test": 1}'`, which submits `{"test": 1}` to the server as JSON. I observed in the logs that the request did not include an `X-Hub-Signature-256` signature, so the trigger rule did not fire.
+
+### Proof
+
+* Successful ping webhook delivery: ![webhook delivery](images/cd/ping_webhook_delivery.png)
+
+* Sending invalid data as a POST request to `webhook`, and the script is not executed: ![invalid data](images/cd/negative_test.png)
+
+* `webhook` successfully triggering after pushing a tagged commit: ![successful trigger](images/cd/successful_webhook_trigger.png)
+
+* The website before the tag was pushed to GitHub: ![before tag push](images/cd/website_before_tag_push.png)
+
+* The website after the tag was pushed to GitHub, and `webhook` restarted the container: ![after tag push](images/cd/website_after_tag_push.png)
