@@ -78,9 +78,9 @@ In order to build the `Dockerfile`, the current directory must be the `web-conte
 
 ### Proof
 
-* Website appearing in browser window on `localhost` port `80` (no port shown in screenshot due to `80` being automatically truncated by Chrome): ![Website appearing in browser from localhost](images/localhost_running.png)
+* Website appearing in browser window on `localhost` port `80` (no port shown in screenshot due to `80` being automatically truncated by Chrome): ![Website appearing in browser from localhost](images/ci/localhost_running.png)
 
-* Docker process running: ![docker ps](images/docker_ps.png)
+* Docker process running: ![docker ps](images/ci/docker_ps.png)
 
 ### Citations
 
@@ -164,7 +164,7 @@ There are 5 workflow steps:
 
 I tested that the workflow deployed upon push by pushing commits and watching the build status on the commits page in GitHub, as well as on the Actions page in GitHub. The GitHub Actions page shows that the status and the commit hash that caused the workflow to run.
 
-GitHub Actions page: ![actions page](images/actions_page.png)
+GitHub Actions page: ![actions page](images/ci/actions_page.png)
 
 I also verified that the workflow was actually pushing the image to Docker Hub by watching the pushed time on the Docker Hub repository's webpage. Also, upon the first successful workflow running, I observed that it created the new tag that I specified in the workflow, `latest`, which was not previously there. Additionally, `linux/amd64` and `linux/arm64` CPU architectures were displayed for that tag.
 
@@ -176,19 +176,19 @@ In order to show a change of text, I left the current container `test` running. 
 
 ### Proof
 
-* Repository secrets page shows `DOCKER_USERNAME` and `DOCKER_TOKEN`: ![repo secrets](images/secrets.png)
+* Repository secrets page shows `DOCKER_USERNAME` and `DOCKER_TOKEN`: ![repo secrets](images/ci/secrets.png)
 
-* Repository environment variable shows `DOCKER_HUB_REPO` existing: ![env variable](images/environment_variable.png)
+* Repository environment variable shows `DOCKER_HUB_REPO` existing: ![env variable](images/ci/environment_variable.png)
 
-* GitHub Action build succeeding on commit `37d5a60b4f5c97bc4c0ed40d417cab20f06fd437`: ![GH Action build](images/action_build_success.png)
+* GitHub Action build succeeding on commit `37d5a60b4f5c97bc4c0ed40d417cab20f06fd437`: ![GH Action build](images/ci/action_build_success.png)
 
-* GitHub Action not running on `test-branch` branch since the checks image and `0/1` are not being displayed on the most recent commit: ![no check on commit](images/commits_on_test-branch.png)
+* GitHub Action not running on `test-branch` branch since the checks image and `0/1` are not being displayed on the most recent commit: ![no check on commit](images/ci/commits_on_test-branch.png)
 
-* Website before text change running on port `80`: ![before text change](images/before_change_container.png)
+* Website before text change running on port `80`: ![before text change](images/ci/before_change_container.png)
 
-* Website after text change running on port `81`: ![after text change](images/after_change_container.png)
+* Website after text change running on port `81`: ![after text change](images/ci/after_change_container.png)
 
-* Diff between port 80 (original) and 81 (updated text): ![text change diff](images/website_diff.png)
+* Diff between port 80 (original) and 81 (updated text): ![text change diff](images/ci/website_diff.png)
 
 ### Citations
 
@@ -265,23 +265,23 @@ I tested that the workflow only built and pushed when a valid `semver` tag was p
 
 ### Proof
 
-* List git tags: ![git tag](images/git_tag.png)
+* List git tags: ![git tag](images/ci/git_tag.png)
 
-* Version 1.0.0 successfully released to Docker Hub: ![version 1.0.0 released to Docker Hub](images/docker_hub_1.0_release.png)
+* Version 1.0.0 successfully released to Docker Hub: ![version 1.0.0 released to Docker Hub](images/ci/docker_hub_1.0_release.png)
 
-* Untagged commit (`212e28ca3a407d9939ce547ff6c5bc4c4c8bf2cb`) not triggering workflow from commits view: ![untagged release commits](images/untagged_release_not_triggering.png)
+* Untagged commit (`212e28ca3a407d9939ce547ff6c5bc4c4c8bf2cb`) not triggering workflow from commits view: ![untagged release commits](images/ci/untagged_release_not_triggering.png)
 
-* Untagged commit (`212e28ca3a407d9939ce547ff6c5bc4c4c8bf2cb`) not triggering workflow from actions view: ![untagged release actions](images/github_action_workflow_untagged_release_not_triggering.png)
+* Untagged commit (`212e28ca3a407d9939ce547ff6c5bc4c4c8bf2cb`) not triggering workflow from actions view: ![untagged release actions](images/ci/github_action_workflow_untagged_release_not_triggering.png)
 
-* Docker digests are the same for `1.1`, `1`, and `latest`, but `1.0` is the older image: ![digest comparison](images/docker_digests.png)
+* Docker digests are the same for `1.1`, `1`, and `latest`, but `1.0` is the older image: ![digest comparison](images/ci/docker_digests.png)
 
-* Container version 1.0 with original text on port 80: ![original text](images/browser_1.0.png)
+* Container version 1.0 with original text on port 80: ![original text](images/ci/browser_1.0.png)
 
-* Container version 1.1 with modified text on port 81: ![modified text](images/browser_1.1.png)
+* Container version 1.1 with modified text on port 81: ![modified text](images/ci/browser_1.1.png)
 
-* Container version 1.0 and 1.1 diff: ![diff](images/docker_diff_1.0_1.1.png)
+* Container version 1.0 and 1.1 diff: ![diff](images/ci/docker_diff_1.0_1.1.png)
 
-* Docker Hub push times: ![push times](images/docker_hub_releases.png)
+* Docker Hub push times: ![push times](images/ci/docker_hub_releases.png)
 
 ### Citations
 
